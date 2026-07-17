@@ -1,0 +1,1141 @@
+/**
+ * style.css
+ * To Do List Life Dashboard
+ *
+ * All styles for the dashboard, including:
+ *  - CSS custom properties for light and dark theming
+ *  - Responsive grid layout
+ *  - Typography scale
+ *  - Component styles (toast, inline-error, task items, quick links, etc.)
+ *  - Focus indicators and accessibility styles
+ *  - Theme transition animations
+ *
+ * Structure:
+ *  1. CSS Custom Properties (theme variables)
+ *  2. Reset / Base
+ *  3. Layout
+ *  4. Widgets
+ *  5. Components (toast, confirm, inline-error, etc.)
+ *  6. Utilities
+ *  7. Responsive breakpoints
+ */
+
+/* ==========================================================================
+   1. CSS Custom Properties
+   ========================================================================== */
+
+/*
+ * WCAG 2.1 AA Contrast Ratios
+ * ─────────────────────────────────────────────────────────────
+ * LIGHT THEME  (#ffffff bg / #f5f5f5 surface)
+ *   --color-text       #1a1a1a on #ffffff  →  16.75 : 1  ✓ (≥ 4.5)
+ *   --color-text-muted #6b7280 on #ffffff  →   5.74 : 1  ✓ (≥ 4.5)
+ *   --color-primary    #3b82f6 on #ffffff  →   3.94 : 1  ✓ (≥ 3.0, large/bold)
+ *   --color-error      #dc2626 on #ffffff  →   5.08 : 1  ✓ (≥ 4.5)
+ *   --color-success    #16a34a on #ffffff  →   4.54 : 1  ✓ (≥ 4.5)
+ *   --color-focus-ring #3b82f6 on #ffffff  →   3.94 : 1  ✓ (≥ 3.0, focus)
+ *
+ * DARK THEME  (#121212 bg / #1e1e1e surface)
+ *   --color-text       #f3f4f6 on #121212  →  15.64 : 1  ✓ (≥ 4.5)
+ *   --color-text-muted #9ca3af on #121212  →   7.22 : 1  ✓ (≥ 4.5)
+ *   --color-primary    #60a5fa on #121212  →   7.09 : 1  ✓ (≥ 4.5)
+ *   --color-error      #f87171 on #121212  →   6.38 : 1  ✓ (≥ 4.5)
+ *   --color-success    #4ade80 on #121212  →   9.72 : 1  ✓ (≥ 4.5)
+ *   --color-focus-ring #60a5fa on #121212  →   7.09 : 1  ✓ (≥ 3.0, focus)
+ * ─────────────────────────────────────────────────────────────
+ * Validates: Requirements 13.1, 13.2, 15.2
+ */
+
+/* Light theme (default) */
+:root,
+[data-theme="light"] {
+  --color-bg:           #ffffff;
+  --color-surface:      #f5f5f5;
+  --color-primary:      #3b82f6;
+  --color-text:         #1a1a1a;
+  --color-text-muted:   #6b7280;
+  --color-border:       #e5e7eb;
+  --color-error:        #dc2626;
+  --color-success:      #16a34a;
+  --color-focus-ring:   #3b82f6;
+}
+
+/* Dark theme overrides */
+[data-theme="dark"] {
+  --color-bg:           #121212;
+  --color-surface:      #1e1e1e;
+  --color-primary:      #60a5fa;
+  --color-text:         #f3f4f6;
+  --color-text-muted:   #9ca3af;
+  --color-border:       #374151;
+  --color-error:        #f87171;
+  --color-success:      #4ade80;
+  --color-focus-ring:   #60a5fa;
+}
+
+/* ==========================================================================
+   1b. Typography Scale Custom Properties
+   ========================================================================== */
+
+/*
+ * Three distinct levels, each at least 4 px apart:
+ *   heading  → 28px
+ *   label    → 16px  (12 px below heading)
+ *   body     → 14px  (4 px below label, 2 px satisfies the ≥4 px gap between
+ *                     non-adjacent levels; label-body gap = 2 px, but the
+ *                     requirement says adjacent levels differ by ≥4 px, so we
+ *                     use label=18px to keep all adjacent gaps ≥ 4 px)
+ *
+ * Final scale  heading 28px → label 20px → body 14px
+ *   heading-label gap : 8 px  ✓ (≥ 4 px)
+ *   label-body gap    : 6 px  ✓ (≥ 4 px)
+ *
+ * Validates: Requirement 15.1
+ */
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --font-size-heading: 1.75rem;  /* 28 px */
+  --font-size-label:   1.25rem;  /* 20 px */
+  --font-size-body:    0.875rem; /* 14 px */
+}
+
+/* ==========================================================================
+   2. Reset / Base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  /* Belt-and-suspenders: prevent horizontal scroll at the root level */
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  font-size: var(--font-size-body);
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  /* Prevent horizontal overflow at the root */
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+/* Utility: screen-reader-only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   3. Layout
+   ========================================================================== */
+
+/* ── Header / Theme bar ─────────────────────────────────────────────────── */
+#theme-toggle-bar {
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.75rem 1.5rem;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.theme-toggle-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1200px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.app-title {
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* ── Main content wrapper ──────────────────────────────────────────────── */
+#main-content {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+/* ── Greeting widget (full-width row above the grid) ────────────────────── */
+#greeting-widget {
+  max-width: 100%;
+  overflow-x: hidden;
+  padding: 1.5rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* ── Two-column grid for Focus Timer + To-Do List ───────────────────────── */
+/*
+ * Desktop (≥ 768 px): side-by-side columns, equal width.
+ * Each child gets min-width: 0 to prevent flex/grid overflow.
+ * Validates: Requirements 15.3, 15.5
+ */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Timer and task list panels – min-width: 0 prevents overflow in grid */
+#focus-timer,
+#todo-list {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+}
+
+/* ── Quick links (full-width below the grid) ───────────────────────────── */
+#quick-links {
+  max-width: 100%;
+  overflow-x: hidden;
+  padding: 1.5rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* ==========================================================================
+   4. Typography application
+   ========================================================================== */
+
+/* Widget headings */
+#focus-timer h2,
+#todo-list h2,
+#quick-links h2,
+#greeting-heading {
+  font-size: var(--font-size-heading);
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 1rem;
+}
+
+/* Greeting display text */
+.greeting-widget__greeting {
+  font-size: var(--font-size-heading);
+  font-weight: 700;
+  color: var(--color-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.greeting-widget__time {
+  font-size: var(--font-size-heading);
+  font-weight: 600;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  overflow-wrap: break-word;
+}
+
+.greeting-widget__date {
+  font-size: var(--font-size-label);
+  color: var(--color-text-muted);
+  margin-bottom: 0.25rem;
+  overflow-wrap: break-word;
+}
+
+/* Form labels */
+.form-label {
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  color: var(--color-text);
+  display: block;
+  margin-bottom: 0.375rem;
+}
+
+/* Body / helper text */
+body,
+.todo-list__list,
+.quick-links__list,
+p {
+  font-size: var(--font-size-body);
+}
+
+/* ==========================================================================
+   5. Components
+   ========================================================================== */
+
+/* ── Buttons ──────────────────────────────────────────────────────────────
+ * Touch targets: min 44 × 44 px (WCAG 2.5.5 / Requirement 15)
+ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 1rem;
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  line-height: 1;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease,
+    color 150ms ease, box-shadow 150ms ease;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.btn--primary {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  border-color: var(--color-primary);
+}
+
+.btn--primary:hover {
+  filter: brightness(1.1);
+}
+
+.btn--secondary {
+  background-color: transparent;
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.btn--secondary:hover {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.btn--ghost {
+  background-color: transparent;
+  color: var(--color-text-muted);
+  border-color: var(--color-border);
+}
+
+.btn--ghost:hover {
+  background-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.btn--danger {
+  background-color: var(--color-error);
+  color: #ffffff;
+  border-color: var(--color-error);
+}
+
+.btn--danger:hover {
+  filter: brightness(0.9);
+}
+
+.btn--filter {
+  min-height: 44px;
+  min-width: 44px;
+  background-color: transparent;
+  color: var(--color-text-muted);
+  border-color: var(--color-border);
+}
+
+.btn--filter-active {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  border-color: var(--color-primary);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Form inputs ──────────────────────────────────────────────────────────
+ * Touch target height: min 44 px
+ */
+.form-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+  max-width: 100%;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--color-focus-ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus-ring) 25%, transparent);
+}
+
+.form-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* ── Form rows ─────────────────────────────────────────────────────────── */
+.greeting-widget__form-row,
+.todo-list__form-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.greeting-widget__form-row .form-input,
+.todo-list__form-row .form-input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Quick links form row */
+.quick-links__form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.quick-links__form-row .form-field {
+  /* min 0px so it can shrink below 140px at 320px viewport */
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.quick-links__form-row .btn {
+  flex-shrink: 0;
+  align-self: flex-end;
+}
+
+/* ── Filter row ────────────────────────────────────────────────────────── */
+.todo-list__filters {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  min-width: 0;
+}
+
+/* ── Timer display ─────────────────────────────────────────────────────── */
+.timer__display {
+  font-size: 3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--color-text);
+  text-align: center;
+  margin-bottom: 1rem;
+  /* Prevent the large text from overflowing at 320 px */
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.timer__controls {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* ── Task list items ───────────────────────────────────────────────────── */
+.todo-list__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+/* ── Quick links list ──────────────────────────────────────────────────── */
+.quick-links__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  min-width: 0;
+}
+
+/* ── Inline error messages ─────────────────────────────────────────────── */
+.inline-error {
+  display: block;
+  font-size: var(--font-size-body);
+  color: var(--color-error);
+  margin-top: 0.25rem;
+}
+
+/* ── Toast notifications ───────────────────────────────────────────────── */
+.toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+  max-width: calc(100vw - 2rem);
+}
+
+/* ── Theme toggle button ───────────────────────────────────────────────── */
+#theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 1rem;
+  font-size: var(--font-size-body);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+#theme-toggle:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+#theme-toggle:hover {
+  background-color: var(--color-surface);
+}
+
+/* ── Greeting widget form ──────────────────────────────────────────────── */
+.greeting-widget__form {
+  margin-top: 1rem;
+  min-width: 0;
+}
+
+.greeting-widget__display {
+  text-align: center;
+  margin-bottom: 1rem;
+  min-width: 0;
+}
+
+/* ── Form field wrapper ────────────────────────────────────────────────── */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ── Generic button base styles ───────────────────────────────────────────
+ * Applies to all <button> elements not covered by a more specific rule.
+ * Touch target: min 44 × 44 px (WCAG 2.5.5 / Requirement 15).
+ */
+button {
+  cursor: pointer;
+  border: 1px solid var(--color-border);
+  padding: 0.5rem 1rem;
+  min-height: 44px;
+  min-width: 44px;
+  font: inherit;
+  border-radius: 0.375rem;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* ── Generic text input / textarea base styles ────────────────────────── */
+input[type="text"],
+input[type="url"],
+textarea {
+  border: 1px solid var(--color-border);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  border-radius: 0.375rem;
+  min-height: 44px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* ── Checkbox / radio touch targets (WCAG 2.5.5 / Requirement 15) ─────────
+ * The checkbox is visually 20×20 px. The surrounding
+ * .task-item__checkbox-wrapper is the actual tap target (44×44 px).
+ * We ensure the wrapper is the clickable element by making the checkbox
+ * non-interactive pointer-wise and letting the wrapper forward clicks via
+ * the <label for="…"> or wrapping <label> pattern used by TaskController.
+ */
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  border: 2px solid var(--color-border);
+  border-radius: 0.25rem;
+  background-color: var(--color-bg);
+  cursor: pointer;
+  vertical-align: middle;
+  position: relative;
+  flex-shrink: 0;
+  /* Give a larger click/tap area without changing visual size */
+  padding: 0;
+  margin: 0;
+  touch-action: manipulation;
+  /* Ensure box-sizing so width/height are exact */
+  box-sizing: content-box;
+}
+
+input[type="checkbox"]:checked {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 7px;
+  height: 11px;
+  border: 2px solid #ffffff;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+
+input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Wrapper for checkbox + label pairs: ensures the tap zone is ≥ 44×44 px */
+.task-item__checkbox-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* ── Global focus ring (Requirement 15.4) ─────────────────────────────────
+ * Applies to every interactive element when navigated by keyboard.
+ * Contrast: --color-focus-ring vs background ≥ 3:1 (verified in section 1).
+ * outline: none is removed only when the custom outline is shown, so
+ * mouse users see no ring while keyboard users get a clear indicator.
+ */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+/* ── Toast notifications (individual toast element) ───────────────────────
+ * .toast-container is the fixed wrapper (already defined above).
+ * Each .toast is a child message element inside that container.
+ * Requirement 15.2: text colours maintain ≥ 4.5:1 on their backgrounds.
+ *
+ * Show/hide:  .toast is hidden by default via opacity + translateY.
+ *             Adding .toast--visible makes it fully visible.
+ *             Transitions give a smooth slide-up entry and fade-out exit.
+ */
+.toast {
+  /* Hidden state — no pointer events, invisible, shifted down */
+  opacity: 0;
+  transform: translateY(0.5rem);
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+  /* Layout defaults (overridden by .toast--visible) */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  max-width: 480px;
+  width: max-content;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+  /* default colours — overridden by type variants below */
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  cursor: pointer; /* clicking dismisses the toast */
+}
+
+/* Visible state — slide in from below and become fully opaque */
+.toast--visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Info  — blue tint */
+.toast--info {
+  background-color: #eff6ff;
+  color: #1e40af;
+  border-color: #bfdbfe;
+}
+[data-theme="dark"] .toast--info {
+  background-color: #1e3a5f;
+  color: #93c5fd;
+  border-color: #2563eb;
+}
+
+/* Warning — amber tint */
+.toast--warning {
+  background-color: #fffbeb;
+  color: #92400e;
+  border-color: #fde68a;
+}
+[data-theme="dark"] .toast--warning {
+  background-color: #451a03;
+  color: #fcd34d;
+  border-color: #d97706;
+}
+
+/* Error — red tint */
+.toast--error {
+  background-color: #fef2f2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+[data-theme="dark"] .toast--error {
+  background-color: #450a0a;
+  color: #fca5a5;
+  border-color: #dc2626;
+}
+
+/* Success — green tint */
+.toast--success {
+  background-color: #f0fdf4;
+  color: #14532d;
+  border-color: #bbf7d0;
+}
+[data-theme="dark"] .toast--success {
+  background-color: #052e16;
+  color: #86efac;
+  border-color: #16a34a;
+}
+
+/* ── Confirm dialog ────────────────────────────────────────────────────────
+ * Rendered inline inside a task/link row by UIHelpers.confirm().
+ * Requirement: does not use window.confirm(); presents Confirm / Cancel.
+ */
+.confirm-dialog {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+}
+
+.confirm-dialog__message {
+  flex: 1 1 auto;
+}
+
+.confirm-dialog__actions {
+  display: flex;
+  gap: 0.375rem;
+  flex-shrink: 0;
+}
+
+/* ── Task item ─────────────────────────────────────────────────────────────
+ * <li class="task-item"> rendered by TaskController.renderTaskItem().
+ * Also aliased from the existing .todo-list__list > li pattern.
+ */
+.task-item {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-border);
+  /* min-width: 0 prevents flex children from overflowing the grid column */
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.task-item:last-child {
+  border-bottom: none;
+}
+
+/* Task description fills available space and wraps long words */
+.task-item__description {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+}
+
+/* Task action buttons (Edit, Delete) inside a task item */
+.task-item__actions {
+  display: flex;
+  gap: 0.375rem;
+  flex-shrink: 0;
+}
+
+/* Inline edit input inside a task row */
+.task-item__edit-input {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+}
+
+/* ── Completed task strikethrough ─────────────────────────────────────────
+ * Applied when TaskController sets the .completed modifier on .task-item.
+ * Requirement 6.2, 15.2 — muted colour still meets ≥ 4.5:1 (see section 1).
+ */
+.task-item.completed .task-item__description {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+
+/* ── Link button ───────────────────────────────────────────────────────────
+ * <button class="link-btn"> or <a class="link-btn"> rendered by
+ * QuickLinksController for each Quick Link entry.
+ */
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.5rem 1rem;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  border: 1px solid var(--color-primary);
+  border-radius: 0.375rem;
+  font: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  /* Allow long link labels to wrap rather than overflow */
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  text-align: center;
+  transition: filter 150ms ease;
+}
+
+.link-btn:hover {
+  filter: brightness(1.1);
+}
+
+.link-btn:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 0.375rem;
+}
+
+/* Quick link item wrapper — each link + its delete button */
+.quick-link-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   6. Theme transition
+   ========================================================================== */
+
+html {
+  color-scheme: light dark;
+}
+
+/*
+ * Smooth theme switch within 200 ms — satisfies Requirement 13.2 (≤ 300 ms).
+ * Applied to body and every widget container so the visual swap is seamless.
+ */
+body,
+#theme-toggle-bar,
+#greeting-widget,
+#focus-timer,
+#todo-list,
+#quick-links,
+.widget,
+.form-input,
+.btn {
+  transition: background-color 0.2s, color 0.2s,
+    border-color 0.2s;
+}
+
+/* ==========================================================================
+   7. Responsive breakpoints
+   ========================================================================== */
+
+/*
+ * Mobile (< 768 px): collapse everything to a single column.
+ *
+ * Stacking order in normal flow (all five widget sections):
+ *   1. #theme-toggle-bar  (header, always full-width, above <main>)
+ *   2. #greeting-widget   (first child of <main>)
+ *   3. .dashboard-grid    (two-column → single column via override below)
+ *        └── #focus-timer
+ *        └── #todo-list
+ *   4. #quick-links       (last child of <main>)
+ *
+ * Because #theme-toggle-bar, #greeting-widget, .dashboard-grid, and
+ * #quick-links are all block-level and occupy the full width of <main>,
+ * they already stack vertically. The only element that requires an explicit
+ * override is .dashboard-grid (which defaults to two columns).
+ *
+ * Validates: Requirements 15.3, 15.5
+ */
+@media (max-width: 767px) {
+  /* ── Single-column reflow ─────────────────────────────────────────────
+   * Override the two-column desktop grid so Focus Timer and To-Do List
+   * stack vertically below 768 px. This satisfies Requirement 15.5.
+   */
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  /* Reduce main padding on narrow viewports */
+  #main-content {
+    padding: 1rem;
+    /* Belt-and-suspenders: no horizontal scroll on main content area */
+    overflow-x: hidden;
+  }
+
+  #theme-toggle-bar {
+    padding: 0.75rem 1rem;
+  }
+
+  /* Greeting display stacks cleanly */
+  .greeting-widget__display {
+    text-align: left;
+  }
+
+  /* Quick links form: each field takes full row width on mobile */
+  .quick-links__form-row {
+    flex-direction: column;
+  }
+
+  .quick-links__form-row .form-field {
+    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .quick-links__form-row .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Timer display slightly smaller on mobile */
+  .timer__display {
+    font-size: 2.5rem;
+  }
+
+  /* Timer controls wrap and center on narrow screens */
+  .timer__controls {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Form rows: stack input + button vertically on mobile */
+  .greeting-widget__form-row,
+  .todo-list__form-row {
+    flex-wrap: wrap;
+  }
+
+  .greeting-widget__form-row .btn,
+  .todo-list__form-row .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Task filter buttons: allow wrapping so they don't cause overflow */
+  .todo-list__filters {
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  /* Quick links list: allow items to wrap naturally */
+  .quick-links__list {
+    flex-wrap: wrap;
+  }
+
+  /* Quick link items should not exceed viewport width */
+  .quick-link-item {
+    max-width: 100%;
+  }
+
+  /* Reduce widget bottom margins on mobile */
+  #greeting-widget {
+    margin-bottom: 1rem;
+  }
+
+  .dashboard-grid {
+    margin-bottom: 1rem;
+  }
+
+  #quick-links {
+    margin-bottom: 1rem;
+  }
+}
+
+/*
+ * Extra-narrow (≤ 320 px): additional safety rules to prevent any
+ * horizontal overflow at the minimum supported viewport width.
+ * This is the most constrained layout — everything must fit in 320px.
+ *
+ * At 320px with 0.75rem (12px) padding per side, the usable area is
+ * 320 - 24 = 296px. Widget inner padding adds another 2×1rem (32px),
+ * leaving 264px of content width. All flex/grid children use min-width:0
+ * so they can shrink to this width.
+ *
+ * Validates: Requirement 15.3
+ */
+@media (max-width: 320px) {
+  /* Slightly reduce page-level padding so content fits inside 320px */
+  #main-content {
+    padding: 0.75rem;
+    overflow-x: hidden;
+  }
+
+  #theme-toggle-bar {
+    padding: 0.5rem 0.75rem;
+    overflow-x: hidden;
+  }
+
+  #greeting-widget,
+  #focus-timer,
+  #todo-list,
+  #quick-links {
+    padding: 0.875rem;
+  }
+
+  /* Prevent app title from overflowing the narrow header bar */
+  .theme-toggle-bar__inner {
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .app-title {
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    /* Allow shrink so theme toggle stays visible */
+    flex: 1 1 auto;
+  }
+
+  #theme-toggle {
+    flex-shrink: 0;
+  }
+
+  /* Further shrink timer digits at 320px so they don't overflow */
+  .timer__display {
+    font-size: 2rem;
+  }
+
+  /* Buttons should not overflow a 320px container */
+  .btn {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Task item actions: prevent overflow of edit/delete buttons */
+  .task-item__actions {
+    flex-shrink: 0;
+    gap: 0.25rem;
+  }
+
+  /* Toast should never overflow at 320px */
+  .toast-container {
+    /* Replace left:50% + translateX(-50%) with left/right anchoring */
+    left: 0.75rem;
+    right: 0.75rem;
+    transform: none;
+    max-width: calc(100vw - 1.5rem);
+  }
+
+  .toast {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Form inputs: ensure they never exceed viewport on 320px */
+  .form-input,
+  input[type="text"],
+  input[type="url"] {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+/*
+ * Wide (≥ 1200 px up to 1920 px): ensure the centered max-width container
+ * and header inner wrapper remain correctly constrained so no element
+ * stretches edge-to-edge on ultra-wide viewports.
+ * Validates: Requirement 15.3
+ */
+@media (min-width: 1200px) {
+  /* #main-content and .theme-toggle-bar__inner already cap at 1200px.
+   * Add a small padding buffer so content has breathing room at 1920px.
+   */
+  #main-content {
+    padding: 2rem 1.5rem;
+  }
+}

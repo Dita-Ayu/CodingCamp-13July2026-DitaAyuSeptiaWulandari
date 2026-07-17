@@ -1,0 +1,418 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create `index.html` with semantic HTML5 structure": [
+      {
+        "executionId": "377aecf3-4d02-4457-83a5-0c5738b741b4",
+        "chatSessionId": "sess_5b44d29e-e0df-40a3-a1c1-f6dbc443179b",
+        "timestamp": 1784219617343
+      },
+      {
+        "executionId": "377aecf3-4d02-4457-83a5-0c5738b741b4",
+        "chatSessionId": "sess_5b44d29e-e0df-40a3-a1c1-f6dbc443179b",
+        "timestamp": 1784221227971
+      }
+    ],
+    "1.2 Create `css/style.css` skeleton and `js/app.js` skeleton": [
+      {
+        "executionId": "c5b19909-be14-4fd9-aea2-b743f219ba30",
+        "chatSessionId": "sess_90bb26c9-86ea-47c6-a470-b96e45cc03aa",
+        "timestamp": 1784221249302
+      },
+      {
+        "executionId": "c5b19909-be14-4fd9-aea2-b743f219ba30",
+        "chatSessionId": "sess_90bb26c9-86ea-47c6-a470-b96e45cc03aa",
+        "timestamp": 1784221414558
+      }
+    ],
+    "1. Scaffold project structure and HTML skeleton": [
+      {
+        "executionId": "c5b19909-be14-4fd9-aea2-b743f219ba30",
+        "chatSessionId": "sess_90bb26c9-86ea-47c6-a470-b96e45cc03aa",
+        "timestamp": 1784221414752
+      }
+    ],
+    "2.1 Define CSS custom properties for light and dark themes": [
+      {
+        "executionId": "53e3038e-0095-4a7b-9f04-cf5951ec0700",
+        "chatSessionId": "sess_922c1c50-e90d-4f4b-9085-94ae993acba1",
+        "timestamp": 1784221452113
+      },
+      {
+        "executionId": "53e3038e-0095-4a7b-9f04-cf5951ec0700",
+        "chatSessionId": "sess_922c1c50-e90d-4f4b-9085-94ae993acba1",
+        "timestamp": 1784221539938
+      }
+    ],
+    "2.2 Implement responsive grid layout and typography scale": [
+      {
+        "executionId": "807e1ef8-3e72-451f-b244-8d7a561cb4bb",
+        "chatSessionId": "sess_fb44401e-99e0-4671-b40b-238a42fa82ba",
+        "timestamp": 1784221561647
+      },
+      {
+        "executionId": "807e1ef8-3e72-451f-b244-8d7a561cb4bb",
+        "chatSessionId": "sess_fb44401e-99e0-4671-b40b-238a42fa82ba",
+        "timestamp": 1784221777292
+      }
+    ],
+    "2.3 Add focus indicators, transitions, and base component styles": [
+      {
+        "executionId": "e8006ac4-eaf3-411e-b0ef-6cb78ff3b2e9",
+        "chatSessionId": "sess_d67962f6-5919-4c8a-8c93-31802a1be453",
+        "timestamp": 1784221798101
+      },
+      {
+        "executionId": "e8006ac4-eaf3-411e-b0ef-6cb78ff3b2e9",
+        "chatSessionId": "sess_d67962f6-5919-4c8a-8c93-31802a1be453",
+        "timestamp": 1784221960731
+      }
+    ],
+    "2. CSS custom properties, theming, and layout": [
+      {
+        "executionId": "e8006ac4-eaf3-411e-b0ef-6cb78ff3b2e9",
+        "chatSessionId": "sess_d67962f6-5919-4c8a-8c93-31802a1be453",
+        "timestamp": 1784221960844
+      }
+    ],
+    "3.1 Implement `LS_KEYS` constants and `StorageManager`": [
+      {
+        "executionId": "2167a056-0f40-4d9d-8e86-6664854786ac",
+        "chatSessionId": "sess_cb98d070-98ef-4c63-baf5-2c922900e055",
+        "timestamp": 1784221989039
+      },
+      {
+        "executionId": "2167a056-0f40-4d9d-8e86-6664854786ac",
+        "chatSessionId": "sess_cb98d070-98ef-4c63-baf5-2c922900e055",
+        "timestamp": 1784222090979
+      }
+    ],
+    "3.2 Implement `AppState` singleton with `DEFAULT_STATE`": [
+      {
+        "executionId": "522149cf-1c6e-45d2-8aaa-b469fd62b26f",
+        "chatSessionId": "sess_75b68874-556a-43ae-901c-5a1f57b1da42",
+        "timestamp": 1784222112832
+      },
+      {
+        "executionId": "522149cf-1c6e-45d2-8aaa-b469fd62b26f",
+        "chatSessionId": "sess_75b68874-556a-43ae-901c-5a1f57b1da42",
+        "timestamp": 1784222201501
+      }
+    ],
+    "3. StorageManager and AppState": [
+      {
+        "executionId": "522149cf-1c6e-45d2-8aaa-b469fd62b26f",
+        "chatSessionId": "sess_75b68874-556a-43ae-901c-5a1f57b1da42",
+        "timestamp": 1784222201705
+      }
+    ],
+    "4.1 Implement `UIHelpers.toast(message, type, duration)`": [
+      {
+        "executionId": "fd7bba0e-8ec4-4987-b4a0-313034362729",
+        "chatSessionId": "sess_dbe8f548-a246-4eb6-a08f-50c82ee8499d",
+        "timestamp": 1784222245464
+      },
+      {
+        "executionId": "fd7bba0e-8ec4-4987-b4a0-313034362729",
+        "chatSessionId": "sess_dbe8f548-a246-4eb6-a08f-50c82ee8499d",
+        "timestamp": 1784222473335
+      },
+      {
+        "executionId": "ab73c740-6938-4a1c-897a-e134b21aa7b3",
+        "chatSessionId": "sess_fbafab62-01af-496a-9238-1192ed486013",
+        "timestamp": 1784222500220
+      },
+      {
+        "executionId": "ab73c740-6938-4a1c-897a-e134b21aa7b3",
+        "chatSessionId": "sess_fbafab62-01af-496a-9238-1192ed486013",
+        "timestamp": 1784222662657
+      }
+    ],
+    "4.2 Implement `UIHelpers.showInlineError`, `clearInlineError`, and `confirm`": [
+      {
+        "executionId": "563920cc-ed43-4835-87a8-1029c1589ed6",
+        "chatSessionId": "sess_9af7db3e-8af6-4ddb-9fb0-3b9ac181d1a4",
+        "timestamp": 1784222683909
+      },
+      {
+        "executionId": "563920cc-ed43-4835-87a8-1029c1589ed6",
+        "chatSessionId": "sess_9af7db3e-8af6-4ddb-9fb0-3b9ac181d1a4",
+        "timestamp": 1784222859077
+      },
+      {
+        "executionId": "e73fc775-1029-4f3d-a9e9-6d73470f4dd6",
+        "chatSessionId": "sess_e7a11c6d-8939-4592-9e3a-0f92fd8ba2ed",
+        "timestamp": 1784222880114
+      },
+      {
+        "executionId": "e73fc775-1029-4f3d-a9e9-6d73470f4dd6",
+        "chatSessionId": "sess_e7a11c6d-8939-4592-9e3a-0f92fd8ba2ed",
+        "timestamp": 1784222934385
+      }
+    ],
+    "4. UIHelpers": [
+      {
+        "executionId": "563920cc-ed43-4835-87a8-1029c1589ed6",
+        "chatSessionId": "sess_9af7db3e-8af6-4ddb-9fb0-3b9ac181d1a4",
+        "timestamp": 1784222859473
+      }
+    ],
+    "5.1 Implement `ThemeController`": [
+      {
+        "executionId": "a6d68ef1-5594-4dbc-8ac0-6ca6100af5ab",
+        "chatSessionId": "sess_713b67df-4a65-411a-85b3-e7a04cb4827e",
+        "timestamp": 1784222958748
+      },
+      {
+        "executionId": "a6d68ef1-5594-4dbc-8ac0-6ca6100af5ab",
+        "chatSessionId": "sess_713b67df-4a65-411a-85b3-e7a04cb4827e",
+        "timestamp": 1784223125518
+      }
+    ],
+    "5. ThemeController and FOWT prevention": [
+      {
+        "executionId": "a6d68ef1-5594-4dbc-8ac0-6ca6100af5ab",
+        "chatSessionId": "sess_713b67df-4a65-411a-85b3-e7a04cb4827e",
+        "timestamp": 1784223125685
+      }
+    ],
+    "6.1 Implement pure helper functions: `getGreeting`, `formatDate`, `formatTime`": [
+      {
+        "executionId": "63c813b9-5ec8-4ae3-a276-1ed3694f0518",
+        "chatSessionId": "sess_535c4cde-284d-4c6a-9116-7c9f59ae1cfc",
+        "timestamp": 1784223147603
+      },
+      {
+        "executionId": "63c813b9-5ec8-4ae3-a276-1ed3694f0518",
+        "chatSessionId": "sess_535c4cde-284d-4c6a-9116-7c9f59ae1cfc",
+        "timestamp": 1784223250219
+      }
+    ],
+    "6.2 Implement `GreetingController.tick`, `init`, `updateNameDisplay`, `handleNameSubmit`": [
+      {
+        "executionId": "fbced0f2-dd8f-4fea-8578-492dc6a3ea55",
+        "chatSessionId": "sess_ce4efb61-d11e-4142-bb40-f706734c5656",
+        "timestamp": 1784223297632
+      },
+      {
+        "executionId": "fbced0f2-dd8f-4fea-8578-492dc6a3ea55",
+        "chatSessionId": "sess_ce4efb61-d11e-4142-bb40-f706734c5656",
+        "timestamp": 1784223639354
+      }
+    ],
+    "6. GreetingController": [
+      {
+        "executionId": "fbced0f2-dd8f-4fea-8578-492dc6a3ea55",
+        "chatSessionId": "sess_ce4efb61-d11e-4142-bb40-f706734c5656",
+        "timestamp": 1784223639460
+      }
+    ],
+    "7.1 Implement `TimerController` state machine": [
+      {
+        "executionId": "8ebda1bc-be59-4c52-aa74-22f651656c01",
+        "chatSessionId": "sess_7c89f21f-d8c8-45a1-8f70-a6c2135c79c3",
+        "timestamp": 1784223672623
+      },
+      {
+        "executionId": "8ebda1bc-be59-4c52-aa74-22f651656c01",
+        "chatSessionId": "sess_7c89f21f-d8c8-45a1-8f70-a6c2135c79c3",
+        "timestamp": 1784223846113
+      }
+    ],
+    "7. TimerController": [
+      {
+        "executionId": "8ebda1bc-be59-4c52-aa74-22f651656c01",
+        "chatSessionId": "sess_7c89f21f-d8c8-45a1-8f70-a6c2135c79c3",
+        "timestamp": 1784223846813
+      }
+    ],
+    "9.1 Implement `TaskController.addTask` and `renderTaskItem`": [
+      {
+        "executionId": "0dbaa5de-28e0-49de-84cd-6b345b16eb16",
+        "chatSessionId": "sess_7e946ec5-e9e4-45fb-bb7e-12cdaefc5622",
+        "timestamp": 1784223867500
+      },
+      {
+        "executionId": "77eda157-d9bf-4c04-81e2-9bd84bb3b38b",
+        "chatSessionId": "sess_bd8dd0c1-2684-4a2f-be7d-51eeb20a7b25",
+        "timestamp": 1784257885581
+      },
+      {
+        "executionId": "77eda157-d9bf-4c04-81e2-9bd84bb3b38b",
+        "chatSessionId": "sess_bd8dd0c1-2684-4a2f-be7d-51eeb20a7b25",
+        "timestamp": 1784258030815
+      }
+    ],
+    "9.3 Implement `TaskController.editTask`": [
+      {
+        "executionId": "a32e1343-f969-468e-b048-1949b9d5d3e1",
+        "chatSessionId": "sess_8b4b1d6f-54a1-437a-950f-0bd442de0456",
+        "timestamp": 1784258216070
+      },
+      {
+        "executionId": "fd5e5cbd-e653-40bc-95b4-b1311112785e",
+        "chatSessionId": "sess_dbc04531-4045-4fa4-8d42-2a13c82cff20",
+        "timestamp": 1784258247353
+      },
+      {
+        "executionId": "fd5e5cbd-e653-40bc-95b4-b1311112785e",
+        "chatSessionId": "sess_dbc04531-4045-4fa4-8d42-2a13c82cff20",
+        "timestamp": 1784258382663
+      }
+    ],
+    "9.4 Implement `TaskController.deleteTask` and `toggleComplete`": [
+      {
+        "executionId": "58ae1734-ea37-44df-bf74-b1afb2cdd3dc",
+        "chatSessionId": "sess_acfdf5eb-9a5e-4203-a550-f4994de250fb",
+        "timestamp": 1784258420136
+      },
+      {
+        "executionId": "58ae1734-ea37-44df-bf74-b1afb2cdd3dc",
+        "chatSessionId": "sess_acfdf5eb-9a5e-4203-a550-f4994de250fb",
+        "timestamp": 1784258510405
+      }
+    ],
+    "9.6 Implement `TaskController.setSortFilter`, `getFilteredTasks`, and `render`": [
+      {
+        "executionId": "f1809dab-19e3-447b-af33-d967b9a6fc97",
+        "chatSessionId": "sess_f3fce11c-c56d-4302-94db-567f61456346",
+        "timestamp": 1784258530590
+      },
+      {
+        "executionId": "f1809dab-19e3-447b-af33-d967b9a6fc97",
+        "chatSessionId": "sess_f3fce11c-c56d-4302-94db-567f61456346",
+        "timestamp": 1784258668307
+      }
+    ],
+    "9. TaskController": [
+      {
+        "executionId": "f1809dab-19e3-447b-af33-d967b9a6fc97",
+        "chatSessionId": "sess_f3fce11c-c56d-4302-94db-567f61456346",
+        "timestamp": 1784258668474
+      }
+    ],
+    "10.1 Implement `QuickLinksController.normalizeUrl`, `validateUrl`, and `addLink`": [
+      {
+        "executionId": "9fedde11-cbe1-41bd-8ba9-58a36cde450a",
+        "chatSessionId": "sess_10db10b6-d052-4b52-863a-3a0aee1560b8",
+        "timestamp": 1784258693404
+      },
+      {
+        "executionId": "9fedde11-cbe1-41bd-8ba9-58a36cde450a",
+        "chatSessionId": "sess_10db10b6-d052-4b52-863a-3a0aee1560b8",
+        "timestamp": 1784258821547
+      }
+    ],
+    "10.3 Implement `QuickLinksController.openLink`, `deleteLink`, and `render`": [
+      {
+        "executionId": "a36ab51e-4b3a-4251-8209-f105c60df6c9",
+        "chatSessionId": "sess_86527789-4410-49ef-9ff4-a22ca0ce3cbd",
+        "timestamp": 1784258904798
+      },
+      {
+        "executionId": "a36ab51e-4b3a-4251-8209-f105c60df6c9",
+        "chatSessionId": "sess_86527789-4410-49ef-9ff4-a22ca0ce3cbd",
+        "timestamp": 1784259057767
+      }
+    ],
+    "10. QuickLinksController": [
+      {
+        "executionId": "a36ab51e-4b3a-4251-8209-f105c60df6c9",
+        "chatSessionId": "sess_86527789-4410-49ef-9ff4-a22ca0ce3cbd",
+        "timestamp": 1784259057854
+      }
+    ],
+    "12.1 Audit and fix responsive layout at 320 px, 768 px, and 1920 px viewports": [
+      {
+        "executionId": "c4cb9fed-5afc-4f33-853b-8c86c04f0999",
+        "chatSessionId": "sess_67ef85c0-f3db-4341-b0ac-c54aaa6a3257",
+        "timestamp": 1784259087502
+      },
+      {
+        "executionId": "17a23e8a-4c9a-479e-92f9-bce27a7e328b",
+        "chatSessionId": "sess_f5cda341-7871-4d57-91ae-3d4f84a69fc5",
+        "timestamp": 1784261377547
+      },
+      {
+        "executionId": "17a23e8a-4c9a-479e-92f9-bce27a7e328b",
+        "chatSessionId": "sess_f5cda341-7871-4d57-91ae-3d4f84a69fc5",
+        "timestamp": 1784261625725
+      },
+      {
+        "executionId": "51f43bcf-871a-414c-aaea-afed597c4177",
+        "chatSessionId": "sess_510fa2cb-1f68-4580-a2c6-7828c6727d09",
+        "timestamp": 1784261645262
+      },
+      {
+        "executionId": "51f43bcf-871a-414c-aaea-afed597c4177",
+        "chatSessionId": "sess_510fa2cb-1f68-4580-a2c6-7828c6727d09",
+        "timestamp": 1784261945336
+      }
+    ],
+    "12. Responsive layout, accessibility, and visual polish": [
+      {
+        "executionId": "e62d81bf-e088-4f3f-971c-2fc66c159075",
+        "chatSessionId": "sess_12bbd235-615a-41ef-b23b-c37825d3c813",
+        "timestamp": 1784261349824
+      },
+      {
+        "executionId": "b800d079-920a-408f-8f08-0ce89207d195",
+        "chatSessionId": "sess_c0914d0c-7ba5-45fa-aeea-d33f5ec1010f",
+        "timestamp": 1784262184954
+      }
+    ],
+    "12.2 Audit and fix focus indicators and ARIA attributes": [
+      {
+        "executionId": "e62d81bf-e088-4f3f-971c-2fc66c159075",
+        "chatSessionId": "sess_12bbd235-615a-41ef-b23b-c37825d3c813",
+        "timestamp": 1784261358617
+      },
+      {
+        "executionId": "b800d079-920a-408f-8f08-0ce89207d195",
+        "chatSessionId": "sess_c0914d0c-7ba5-45fa-aeea-d33f5ec1010f",
+        "timestamp": 1784261984963
+      },
+      {
+        "executionId": "b800d079-920a-408f-8f08-0ce89207d195",
+        "chatSessionId": "sess_c0914d0c-7ba5-45fa-aeea-d33f5ec1010f",
+        "timestamp": 1784262184830
+      }
+    ],
+    "13.1 Implement `init()` bootstrap and wire all controllers": [
+      {
+        "executionId": "75266317-429e-440f-a191-a4234cb53ece",
+        "chatSessionId": "sess_e7854c23-59a1-4386-a779-8107164710cc",
+        "timestamp": 1784262240843
+      },
+      {
+        "executionId": "75266317-429e-440f-a191-a4234cb53ece",
+        "chatSessionId": "sess_e7854c23-59a1-4386-a779-8107164710cc",
+        "timestamp": 1784262372655
+      }
+    ],
+    "13.2 Implement and verify all localStorage failure paths": [
+      {
+        "executionId": "0b5ec820-33ba-4d00-a3c6-0870f9ad4530",
+        "chatSessionId": "sess_88aec39d-85fb-46b7-b6c8-5ea192446eb2",
+        "timestamp": 1784262402496
+      },
+      {
+        "executionId": "4b72069d-f171-4d56-94d2-0eb5e7c5d701",
+        "chatSessionId": "sess_bde159a3-0a2c-4305-b9fd-2152ed8cdc03",
+        "timestamp": 1784263223822
+      },
+      {
+        "executionId": "4b72069d-f171-4d56-94d2-0eb5e7c5d701",
+        "chatSessionId": "sess_bde159a3-0a2c-4305-b9fd-2152ed8cdc03",
+        "timestamp": 1784264138360
+      }
+    ],
+    "13. Integration, error handling, and `init()` wiring": [
+      {
+        "executionId": "4b72069d-f171-4d56-94d2-0eb5e7c5d701",
+        "chatSessionId": "sess_bde159a3-0a2c-4305-b9fd-2152ed8cdc03",
+        "timestamp": 1784264138512
+      }
+    ]
+  }
+}

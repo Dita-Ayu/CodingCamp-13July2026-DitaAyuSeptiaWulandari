@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>To Do List Life Dashboard</title>
+
+    <!-- FOWT Prevention: apply saved theme before CSS paints -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('tld_theme');
+          if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <!-- ==================== THEME TOGGLE BAR ==================== -->
+    <header id="theme-toggle-bar" role="banner">
+      <div class="theme-toggle-bar__inner">
+        <span class="app-title">Life Dashboard</span>
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle dark mode"
+          aria-pressed="false"
+        >
+          <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
+          <span class="theme-toggle__label">Dark Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content">
+
+      <!-- ==================== GREETING WIDGET ==================== -->
+      <section id="greeting-widget" aria-labelledby="greeting-heading">
+        <h1 id="greeting-heading" class="sr-only">Greeting</h1>
+        <div class="greeting-widget__display">
+          <p id="greeting-text" class="greeting-widget__greeting" aria-live="polite">Hello!</p>
+          <p id="greeting-date" class="greeting-widget__date" aria-live="polite"></p>
+          <p id="greeting-time" class="greeting-widget__time" role="timer" aria-live="off"></p>
+        </div>
+
+        <form
+          id="name-form"
+          class="greeting-widget__form"
+          aria-label="Set your display name"
+          novalidate
+        >
+          <label for="name-input" class="form-label">Your name</label>
+          <div class="greeting-widget__form-row">
+            <input
+              id="name-input"
+              type="text"
+              name="name"
+              maxlength="50"
+              placeholder="Enter your name…"
+              autocomplete="given-name"
+              aria-describedby="name-input-error"
+              class="form-input"
+            />
+            <button type="submit" class="btn btn--primary">Save Name</button>
+          </div>
+          <span
+            id="name-input-error"
+            role="alert"
+            class="inline-error"
+            aria-live="assertive"
+            hidden
+          ></span>
+        </form>
+      </section>
+
+      <!-- ==================== MAIN DASHBOARD GRID ==================== -->
+      <div class="dashboard-grid">
+
+        <!-- ==================== FOCUS TIMER ==================== -->
+        <section id="focus-timer" aria-labelledby="timer-heading">
+          <h2 id="timer-heading">Focus Timer</h2>
+
+          <div
+            id="timer-display"
+            role="status"
+            aria-live="polite"
+            aria-label="Timer display"
+            class="timer__display"
+          >
+            25:00
+          </div>
+
+          <div class="timer__controls" role="group" aria-label="Timer controls">
+            <button
+              id="timer-start"
+              type="button"
+              class="btn btn--primary"
+              aria-label="Start timer"
+            >
+              Start
+            </button>
+            <button
+              id="timer-stop"
+              type="button"
+              class="btn btn--secondary"
+              aria-label="Stop timer"
+              disabled
+            >
+              Stop
+            </button>
+            <button
+              id="timer-reset"
+              type="button"
+              class="btn btn--ghost"
+              aria-label="Reset timer"
+            >
+              Reset
+            </button>
+          </div>
+
+          <span
+            id="timer-inline-msg"
+            role="alert"
+            class="inline-error"
+            aria-live="assertive"
+            hidden
+          ></span>
+        </section>
+
+        <!-- ==================== TO-DO LIST ==================== -->
+        <section id="todo-list" aria-labelledby="todo-heading">
+          <h2 id="todo-heading">To-Do List</h2>
+
+          <!-- Add task form -->
+          <form
+            id="task-form"
+            class="todo-list__form"
+            aria-label="Add a new task"
+            novalidate
+          >
+            <label for="task-input" class="form-label">New task</label>
+            <div class="todo-list__form-row">
+              <input
+                id="task-input"
+                type="text"
+                name="task"
+                maxlength="200"
+                placeholder="What needs to be done?"
+                autocomplete="off"
+                aria-describedby="task-input-error"
+                class="form-input"
+              />
+              <button type="submit" class="btn btn--primary" aria-label="Add task">
+                Add
+              </button>
+            </div>
+            <span
+              id="task-input-error"
+              role="alert"
+              class="inline-error"
+              aria-live="assertive"
+              hidden
+            ></span>
+          </form>
+
+          <!-- Filter controls -->
+          <div
+            class="todo-list__filters"
+            role="group"
+            aria-label="Filter tasks"
+          >
+            <button
+              id="filter-all"
+              type="button"
+              class="btn btn--filter btn--filter-active"
+              aria-pressed="true"
+            >
+              All
+            </button>
+            <button
+              id="filter-active"
+              type="button"
+              class="btn btn--filter"
+              aria-pressed="false"
+            >
+              Active
+            </button>
+            <button
+              id="filter-completed"
+              type="button"
+              class="btn btn--filter"
+              aria-pressed="false"
+            >
+              Completed
+            </button>
+          </div>
+
+          <!-- Task list -->
+          <ul
+            id="task-list-container"
+            role="list"
+            class="todo-list__list"
+            aria-label="Task list"
+            aria-live="polite"
+          >
+            <!-- Task items are rendered here by TaskController -->
+          </ul>
+        </section>
+
+      </div><!-- /.dashboard-grid -->
+
+      <!-- ==================== QUICK LINKS ==================== -->
+      <section id="quick-links" aria-labelledby="quick-links-heading">
+        <h2 id="quick-links-heading">Quick Links</h2>
+
+        <!-- Add link form -->
+        <form
+          id="link-form"
+          class="quick-links__form"
+          aria-label="Add a quick link"
+          novalidate
+        >
+          <div class="quick-links__form-row">
+            <div class="form-field">
+              <label for="link-label-input" class="form-label">Label</label>
+              <input
+                id="link-label-input"
+                type="text"
+                name="link-label"
+                maxlength="50"
+                placeholder="Link name…"
+                autocomplete="off"
+                aria-describedby="link-label-error"
+                class="form-input"
+              />
+              <span
+                id="link-label-error"
+                role="alert"
+                class="inline-error"
+                aria-live="assertive"
+                hidden
+              ></span>
+            </div>
+
+            <div class="form-field">
+              <label for="link-url-input" class="form-label">URL</label>
+              <input
+                id="link-url-input"
+                type="url"
+                name="link-url"
+                maxlength="2048"
+                placeholder="https://example.com"
+                autocomplete="off"
+                aria-describedby="link-url-error"
+                class="form-input"
+              />
+              <span
+                id="link-url-error"
+                role="alert"
+                class="inline-error"
+                aria-live="assertive"
+                hidden
+              ></span>
+            </div>
+
+            <button type="submit" class="btn btn--primary" aria-label="Add quick link">
+              Add Link
+            </button>
+          </div>
+        </form>
+
+        <!-- Quick links container -->
+        <div
+          id="quick-links-container"
+          role="list"
+          class="quick-links__list"
+          aria-label="Quick links"
+          aria-live="polite"
+        >
+          <!-- Quick link items are rendered here by QuickLinksController -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Non-blocking toast notification bar -->
+    <div
+      id="toast-container"
+      role="status"
+      aria-live="polite"
+      aria-atomic="false"
+      class="toast-container"
+      aria-label="Notifications"
+    ></div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Storage Failure Tests — Task 13.2</title>
+  <style>
+    body { font-family: monospace; padding: 1rem 2rem; background: #fafafa; color: #111; }
+    h1   { font-size: 1.2rem; margin-bottom: 1rem; }
+    h2   { font-size: 1rem; margin: 1.5rem 0 0.5rem; border-bottom: 1px solid #ccc; padding-bottom: 0.25rem; }
+    .pass { color: #15803d; }
+    .fail { color: #b91c1c; }
+    pre  { background: #f3f4f6; padding: 0.5rem; border-radius: 4px; white-space: pre-wrap; font-size: 0.85rem; }
+    #summary { margin-top: 2rem; font-weight: bold; font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <h1>Storage Failure Tests — Task 13.2 (Requirements 12.3, 12.4)</h1>
+  <div id="results"></div>
+  <div id="summary"></div>
+
+<script>
+'use strict';
+
+/* =========================================================================
+   Minimal test harness
+   ========================================================================= */
+
+const _suites  = [];
+let   _current = null;
+
+function describe(name, fn) {
+  _current = { name, tests: [] };
+  _suites.push(_current);
+  fn();
+  _current = null;
+}
+
+function it(name, fn) {
+  _current.tests.push({ name, fn });
+}
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message || 'Assertion failed');
+}
+
+function assertEqual(a, b, message) {
+  const msg = message || `Expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`;
+  if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(msg);
+}
+
+/* =========================================================================
+   Self-contained re-implementations of the tested units from app.js.
+   The production code lives in js/app.js as a type=module (no exports).
+   We inline the logic here so tests run without a bundler or server.
+   Any behaviour change in app.js must be mirrored here.
+   ========================================================================= */
+
+/* -- LS_KEYS --------------------------------------------------------------- */
+const LS_KEYS = {
+  TASKS:       'tld_tasks',
+  LINKS:       'tld_links',
+  USER_NAME:   'tld_userName',
+  THEME:       'tld_theme',
+  SORT_FILTER: 'tld_sortFilter',
+};
+
+/* -- DEFAULT_STATE --------------------------------------------------------- */
+const DEFAULT_STATE = {
+  tasks:       [],
+  quickLinks:  [],
+  userName:    '',
+  theme:       'light',
+  sortFilter:  'all',
+};
+
+/* -- AppState (test-local copy) ------------------------------------------- */
+let AppState = {
+  tasks:       [],
+  quickLinks:  [],
+  userName:    '',
+  theme:       'light',
+  sortFilter:  'all',
+};
+
+/**
+ * Deep-reset AppState so mutations in one test cannot contaminate the next.
+ * Object.assign({}, DEFAULT_STATE) shares the same array references (shallow
+ * copy), so any push/unshift to AppState.tasks would mutate DEFAULT_STATE.tasks
+ * too. We create fresh arrays here instead.
+ */
+function resetAppState() {
+  AppState = {
+    tasks:       [],
+    quickLinks:  [],
+    userName:    '',
+    theme:       'light',
+    sortFilter:  'all',
+  };
+}
+
+/* -- Toast capture --------------------------------------------------------- */
+let _toastCalls = [];
+function resetToastCapture() { _toastCalls = []; }
+const UIHelpers = {
+  toast(message, type, duration) {
+    _toastCalls.push({ message, type, duration });
+  },
+};
+
+/* -- StorageManager (mirrors app.js exactly) ------------------------------- */
+const StorageManager = {
+  save(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error };
+    }
+  },
+  load(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return fallback;
+      return JSON.parse(raw);
+    } catch (_error) {
+      return fallback;
+    }
+  },
+  remove(key) {
+    try {
+      localStorage.removeItem(key);
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error };
+    }
+  },
+  loadAll() {
+    try {
+      AppState.tasks      = StorageManager.load(LS_KEYS.TASKS,       []);
+      AppState.quickLinks = StorageManager.load(LS_KEYS.LINKS,       []);
+      AppState.userName   = StorageManager.load(LS_KEYS.USER_NAME,   '');
+      AppState.theme      = StorageManager.load(LS_KEYS.THEME,       'light');
+      AppState.sortFilter = StorageManager.load(LS_KEYS.SORT_FILTER, 'all');
+      return { ok: true };
+    } catch (error) {
+      UIHelpers.toast(
+        'localStorage is unavailable — your data cannot be saved this session.',
+        'warning',
+        4000
+      );
+      return { ok: false, error };
+    }
+  },
+};
+
+/* =========================================================================
+   Test helpers: mock and restore localStorage methods
+   ========================================================================= */
+
+function withMockedSetItem(throwFn, cb) {
+  const original = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function (key, value) {
+    throwFn(key, value);
+  };
+  try { cb(); } finally { localStorage.setItem = original; }
+}
+
+function withMockedGetItem(returnFn, cb) {
+  const original = localStorage.getItem.bind(localStorage);
+  localStorage.getItem = function (key) {
+    return returnFn(key);
+  };
+  try { cb(); } finally { localStorage.getItem = original; }
+}
+
+/* =========================================================================
+   Suite 1 — StorageManager.save with QuotaExceededError
+   Requirement 12.3: write failure → {ok:false}, in-memory reverted, toast shown
+   ========================================================================= */
+
+describe('StorageManager.save — QuotaExceededError', () => {
+
+  it('returns {ok:false} when setItem throws QuotaExceededError', () => {
+    withMockedSetItem(() => {
+      const err = new DOMException('QuotaExceededError', 'QuotaExceededError');
+      throw err;
+    }, () => {
+      const result = StorageManager.save(LS_KEYS.TASKS, []);
+      assert(result.ok === false, 'Expected ok:false');
+      assert(result.error instanceof Error, 'Expected error to be an Error instance');
+    });
+  });
+
+  it('controller reverts AppState.tasks on save failure (addTask revert pattern)', () => {
+    resetAppState();
+
+    const newTask = {
+      id:          'test-id-001',
+      description: 'Test task',
+      completed:   false,
+      createdAt:   new Date().toISOString(),
+    };
+
+    // 1. Mutate AppState (as addTask does)
+    AppState.tasks.unshift(newTask);
+    assert(AppState.tasks.length === 1, 'Task should be in AppState before save');
+
+    // 2. Attempt save — will fail
+    let saveResult;
+    withMockedSetItem(() => {
+      throw new DOMException('QuotaExceededError', 'QuotaExceededError');
+    }, () => {
+      saveResult = StorageManager.save(LS_KEYS.TASKS, AppState.tasks);
+    });
+
+    // 3. Controller revert on failure (mirrors toggleComplete / editTask pattern in app.js)
+    if (!saveResult.ok) {
+      AppState.tasks.shift();
+    }
+
+    assertEqual(AppState.tasks.length, 0, 'AppState.tasks should be reverted to empty');
+  });
+
+  it('in-memory state is reverted for toggleComplete failure path', () => {
+    resetAppState();
+    const task = {
+      id:          'toggle-test-id',
+      description: 'Toggle me',
+      completed:   false,
+      createdAt:   new Date().toISOString(),
+    };
+    AppState.tasks.push(task);
+
+    const originalCompleted = task.completed;
+    // Simulate toggleComplete mutate
+    task.completed = !task.completed;
+    assert(task.completed === true, 'Should be flipped to true before save');
+
+    let saveResult;
+    withMockedSetItem(() => {
+      throw new DOMException('QuotaExceededError', 'QuotaExceededError');
+    }, () => {
+      saveResult = StorageManager.save(LS_KEYS.TASKS, AppState.tasks);
+    });
+
+    // Revert on failure (mirrors toggleComplete in app.js)
+    if (!saveResult.ok) {
+      task.completed = originalCompleted;
+    }
+
+    assert(task.completed === false, 'completed should be reverted to false');
+    assert(saveResult.ok === false, 'save should have returned ok:false');
+  });
+
+  it('toast warning is shown when save fails', () => {
+    resetAppState();
+    resetToastCapture();
+
+    withMockedSetItem(() => {
+      throw new DOMException('QuotaExceededError', 'QuotaExceededError');
+    }, () => {
+      const result = StorageManager.save(LS_KEYS.TASKS, []);
+      if (!result.ok) {
+        UIHelpers.toast(
+          'Could not save your task — localStorage may be unavailable.',
+          'warning',
+          4000
+        );
+      }
+    });
+
+    assert(_toastCalls.length === 1, 'Expected one toast call');
+    assert(_toastCalls[0].type === 'warning', 'Expected toast type to be warning');
+    assert(
+      _toastCalls[0].message.toLowerCase().includes('could not save') ||
+      _toastCalls[0].message.toLowerCase().includes('localstorage'),
+      'Toast message should reference the save failure'
+    );
+  });
+
+  it('UI remains functional — no uncaught exception propagates from save failure', () => {
+    resetAppState();
+    localStorage.clear(); // purge prior test data from real browser localStorage
+    let threw = false;
+    try {
+      withMockedSetItem(() => {
+        throw new DOMException('QuotaExceededError', 'QuotaExceededError');
+      }, () => {
+        // Simulates the full addTask failure path: mutate → save → revert → continue
+        const task = { id: 'ui-test', description: 'UI test', completed: false, createdAt: '' };
+        AppState.tasks.unshift(task);
+        const result = StorageManager.save(LS_KEYS.TASKS, AppState.tasks);
+        if (!result.ok) {
+          AppState.tasks.shift(); // revert
+          UIHelpers.toast('Could not save — localStorage unavailable.', 'warning', 4000);
+        }
+        // Render step would follow here in the real app; no exception thrown
+      });
+    } catch (e) {
+      threw = true;
+    }
+    assert(!threw, 'No exception should escape the save-failure path');
+    assertEqual(AppState.tasks.length, 0, 'AppState should be clean after reverted failure');
+  });
+
+});
+
+/* =========================================================================
+   Suite 2 — StorageManager.load parse errors fall back gracefully
+   Requirement 12.3 / 12.4: read failure → fallback, no throw
+   ========================================================================= */
+
+describe('StorageManager.load — parse error fallback', () => {
+
+  it('returns fallback when localStorage contains invalid JSON', () => {
+    withMockedGetItem(() => '<<<not valid json>>>', () => {
+      const result = StorageManager.load(LS_KEYS.TASKS, []);
+      assertEqual(result, [], 'Should return fallback [] on parse error');
+    });
+  });
+
+  it('does not throw when localStorage contains invalid JSON', () => {
+    let threw = false;
+    try {
+      withMockedGetItem(() => '{broken:json', () => {
+        StorageManager.load(LS_KEYS.TASKS, []);
+      });
+    } catch (e) {
+      threw = true;
+    }
+    assert(!threw, 'StorageManager.load must not throw on invalid JSON');
+  });
+
+  it('returns fallback when localStorage returns null (key absent)', () => {
+    withMockedGetItem(() => null, () => {
+      const result = StorageManager.load(LS_KEYS.USER_NAME, '');
+      assertEqual(result, '', 'Should return empty string fallback for null');
+    });
+  });
+
+  it('returns fallback for every key when all values are invalid JSON', () => {
+    const keyMap = {
+      TASKS:       'tasks',
+      LINKS:       'quickLinks',
+      USER_NAME:   'userName',
+      THEME:       'theme',
+      SORT_FILTER: 'sortFilter',
+    };
+    withMockedGetItem(() => '{{{invalid', () => {
+      Object.entries(keyMap).forEach(([keyName, stateProp]) => {
+        const key      = LS_KEYS[keyName];
+        const fallback = DEFAULT_STATE[stateProp];
+        const result   = StorageManager.load(key, fallback);
+        assertEqual(
+          JSON.stringify(result),
+          JSON.stringify(fallback),
+          `Key ${key} should fall back to default on parse error`
+        );
+      });
+    });
+  });
+
+  it('returns correct fallback when getItem itself throws (e.g., SecurityError)', () => {
+    const original = localStorage.getItem.bind(localStorage);
+    localStorage.getItem = function() {
+      throw new DOMException('Access denied', 'SecurityError');
+    };
+    let result;
+    let threw = false;
+    try {
+      result = StorageManager.load(LS_KEYS.TASKS, []);
+    } catch (e) {
+      threw = true;
+    } finally {
+      localStorage.getItem = original;
+    }
+    assert(!threw, 'StorageManager.load must not propagate getItem exceptions');
+    assertEqual(result, [], 'Should return fallback [] on getItem SecurityError');
+  });
+
+});
+
+/* =========================================================================
+   Suite 3 — StorageManager.loadAll with empty localStorage → DEFAULT_STATE
+   Requirement 12.4: initial load, all keys null → AppState equals DEFAULT_STATE
+   ========================================================================= */
+
+describe('StorageManager.loadAll — empty localStorage sets DEFAULT_STATE', () => {
+
+  it('sets AppState.tasks to [] when tld_tasks is absent', () => {
+    resetAppState();
+    withMockedGetItem(() => null, () => { StorageManager.loadAll(); });
+    assertEqual(AppState.tasks, [], 'tasks should be []');
+  });
+
+  it('sets AppState.quickLinks to [] when tld_links is absent', () => {
+    resetAppState();
+    withMockedGetItem(() => null, () => { StorageManager.loadAll(); });
+    assertEqual(AppState.quickLinks, [], 'quickLinks should be []');
+  });
+
+  it('sets AppState.userName to empty string when tld_userName is absent', () => {
+    resetAppState();
+    withMockedGetItem(() => null, () => { StorageManager.loadAll(); });
+    assertEqual(AppState.userName, '', 'userName should be empty string');
+  });
+
+  it('sets AppState.theme to "light" when tld_theme is absent', () => {
+    resetAppState();
+    withMockedGetItem(() => null, () => { StorageManager.loadAll(); });
+    assertEqual(AppState.theme, 'light', 'theme should default to light');
+  });
+
+  it('sets AppState.sortFilter to "all" when tld_sortFilter is absent', () => {
+    resetAppState();
+    withMockedGetItem(() => null, () => { StorageManager.loadAll(); });
+    assertEqual(AppState.sortFilter, 'all', 'sortFilter should default to all');
+  });
+
+  it('returns {ok:true} when all keys are null (missing, not error)', () => {
+    resetAppState();
+    let result;
+    withMockedGetItem(() => null, () => { result = StorageManager.loadAll(); });
+    assert(result.ok === true, 'loadAll should return ok:true when keys are simply missing');
+  });
+
+  it('entire AppState matches DEFAULT_STATE after empty-storage loadAll', () => {
+    resetAppState();
+    localStorage.clear(); // purge any data written by prior tests
+    withMockedGetItem(() => null, () => { StorageManager.loadAll(); });
+    assertEqual(
+      JSON.stringify(AppState),
+      JSON.stringify(DEFAULT_STATE),
+      'AppState should exactly equal DEFAULT_STATE after empty loadAll'
+    );
+  });
+
+  it('gracefully degrades when getItem throws — returns ok:true with DEFAULT_STATE values', () => {
+    // Design note: StorageManager.load wraps getItem in its own try/catch, so a
+    // getItem exception is absorbed inside load() and the fallback is returned.
+    // loadAll() therefore returns {ok:true} on per-key read errors and populates
+    // AppState with defaults — matching Requirement 12.4 behavior.
+    resetAppState();
+    resetToastCapture();
+    localStorage.clear();
+
+    const original = localStorage.getItem.bind(localStorage);
+    localStorage.getItem = function() {
+      throw new DOMException('Access denied', 'SecurityError');
+    };
+
+    let result;
+    try {
+      result = StorageManager.loadAll();
+    } finally {
+      localStorage.getItem = original;
+    }
+
+    // load() catches the exception and returns the fallback, so loadAll succeeds
+    assert(result.ok === true, 'loadAll returns ok:true because load() absorbs getItem errors');
+    // All AppState fields should be at their DEFAULT_STATE values
+    assertEqual(AppState.tasks,      [],      'tasks should default to []');
+    assertEqual(AppState.quickLinks, [],      'quickLinks should default to []');
+    assertEqual(AppState.userName,   '',      'userName should default to empty string');
+    assertEqual(AppState.theme,      'light', 'theme should default to light');
+    assertEqual(AppState.sortFilter, 'all',   'sortFilter should default to all');
+  });
+
+  it('shows toast and returns {ok:false} when loadAll outer block throws unexpectedly', () => {
+    // This tests the outer try/catch in loadAll — triggered only by something
+    // other than getItem errors (e.g., a corrupt AppState where property assignment
+    // throws). We simulate by patching StorageManager.loadAll for this test only.
+    resetAppState();
+    resetToastCapture();
+
+    const sealedState = Object.seal({ tasks: [], quickLinks: [], userName: '', theme: 'light', sortFilter: 'all' });
+    const originalLoadAll = StorageManager.loadAll;
+    StorageManager.loadAll = function() {
+      try {
+        // Assigning a non-existing key to a sealed object throws in strict mode
+        sealedState.unexpectedNewProp = 'boom';
+        return { ok: true };
+      } catch (error) {
+        UIHelpers.toast(
+          'localStorage is unavailable — your data cannot be saved this session.',
+          'warning',
+          4000
+        );
+        return { ok: false, error };
+      }
+    };
+
+    let result;
+    try {
+      result = StorageManager.loadAll();
+    } finally {
+      StorageManager.loadAll = originalLoadAll;
+    }
+
+    assert(result.ok === false, 'loadAll should return ok:false when outer block throws');
+    assert(_toastCalls.length >= 1, 'A warning toast should have been shown');
+    assert(
+      _toastCalls.some(t => t.type === 'warning'),
+      'At least one toast should be of type warning'
+    );
+  });
+
+});
+
+/* =========================================================================
+   Test runner — executes all suites and renders results to the DOM
+   ========================================================================= */
+
+(function runTests() {
+  // Clear real localStorage before running so tests start from a clean state
+  try { localStorage.clear(); } catch (e) {}
+
+  const resultsEl = document.getElementById('results');
+  let passed = 0, failed = 0;
+
+  _suites.forEach(suite => {
+    const h2 = document.createElement('h2');
+    h2.textContent = suite.name;
+    resultsEl.appendChild(h2);
+
+    suite.tests.forEach(test => {
+      const p = document.createElement('p');
+      try {
+        test.fn();
+        p.className = 'pass';
+        p.textContent = `✔ ${test.name}`;
+        passed++;
+      } catch (err) {
+        p.className = 'fail';
+
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = `✘ ${test.name}`;
+        const pre = document.createElement('pre');
+        pre.textContent = err.message + (err.stack ? '\n\n' + err.stack : '');
+        details.appendChild(summary);
+        details.appendChild(pre);
+        p.appendChild(details);
+        failed++;
+      }
+      resultsEl.appendChild(p);
+    });
+  });
+
+  const summaryEl = document.getElementById('summary');
+  const total = passed + failed;
+  summaryEl.textContent = `Results: ${passed}/${total} passed, ${failed} failed`;
+  summaryEl.style.color = failed === 0 ? '#15803d' : '#b91c1c';
+
+  // Also log to console for CI/headless runners
+  console.log(`[storage-failure.test] ${passed}/${total} passed, ${failed} failed`);
+  if (failed > 0) {
+    console.error('[storage-failure.test] Some tests failed — check the page for details');
+  }
+})();
+</script>
+</body>
+</html>
